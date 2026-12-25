@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>郭凯祈圣诞快乐</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #071226;
+    overflow: hidden;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
+
+  canvas {
+    display: block;
+  }
+
+  .text {
+    position: fixed;
+    left: 50%;
+    bottom: 10%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 24px;
+    letter-spacing: 3px;
+    text-align: center;
+    text-shadow: 0 0 14px #ffd76a;
+    white-space: nowrap;
+  }
+
+  .sub {
+    position: fixed;
+    left: 50%;
+    bottom: 4%;
+    transform: translateX(-50%);
+    color: #ffd76a;
+    font-size: 14px;
+    letter-spacing: 2px;
+    opacity: 0.9;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div class="text">郭凯祈，圣诞快乐</div>
+<div class="sub">愿你天天微笑，岁岁平安</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let W, H;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const cx = W / 2;
+const cy = H / 2 - 10;
+const scale = Math.min(W, H) / 520;
+
+const targets = [];
+
+// 笑脸轮廓
+for (let i = 0; i < 900; i++) {
+  const angle = Math.random() * Math.PI * 2;
+  const r = 170 * (0.96 + Math.random() * 0.06);
+  targets.push({
+    x: cx + Math.cos(angle) * r * scale,
+    y: cy + Math.sin(angle) * r * scale
+  });
+}
+
+// 眼睛
+function addEye(x, y) {
+  for (let i = 0; i < 160; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 18 * Math.random();
+    targets.push({
+      x: cx + (x + Math.cos(a) * r) * scale,
+      y: cy + (y + Math.sin(a) * r) * scale
+    });
+  }
+}
+
+addEye(-60, -35);
+addEye(60, -35);
+
+// 微笑嘴巴
+for (let i = 0; i < 500; i++) {
+  const t = Math.random();
+  const x = -85 + t * 170;
+  const y = 25 + Math.sin(t * Math.PI) * 45;
+  targets.push({
+    x: cx + x * scale,
+    y: cy + y * scale
+  });
+}
+
+// 圣诞帽
+for (let i = 0; i < 350; i++) {
+  const t = Math.random();
+  const x = -100 + t * 200;
+  const y = -170 - Math.sin(t * Math.PI) * 35;
+  targets.push({
+    x: cx + x * scale,
+    y: cy + y * scale
+  });
+}
+
+// 帽子绒球
+for (let i = 0; i < 100; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const r = 22 * Math.random();
+  targets.push({
+    x: cx + (105 + Math.cos(a) * r) * scale,
+    y: cy + (-205 + Math.sin(a) * r) * scale
+  });
+}
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.tx = 0;
+    this.ty = 0;
+    this.vx = 0;
+    this.vy = 0;
+    this.size = Math.random() * 2 + 1;
+    this.color = Math.random() > 0.5 ? "#ffd76a" : "#ff5a5f";
+  }
+
+  update() {
+    this.vx += (this.tx - this.x) * 0.003;
+    this.vy += (this.ty - this.y) * 0.003;
+    this.vx *= 0.92;
+    this.vy *= 0.92;
+    this.x += this.vx;
+    this.y += this.vy;
+  }
+
+  draw() {
+    ctx.globalAlpha = 0.85 + Math.random() * 0.15;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+const particles = targets.map(p => {
+  const item = new Particle();
+  item.tx = p.x;
+  item.ty = p.y;
+  return item;
+});
+
+// 雪花
+const snow = [];
+for (let i = 0; i < 120; i++) {
+  snow.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 2 + 0.5,
+    speed: Math.random() * 0.8 + 0.2
+  });
+}
+
+function animate() {
+  ctx.fillStyle = "rgba(7, 18, 38, 0.18)";
+  ctx.fillRect(0, 0, W, H);
+
+  particles.forEach(p => {
+    p.update();
+    p.draw();
+  });
+
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#ffffff";
+
+  snow.forEach(s => {
+    s.y += s.speed;
+    s.x += Math.sin(s.y * 0.02) * 0.3;
+
+    if (s.y > H) {
+      s.y = -5;
+      s.x = Math.random() * W;
+    }
+
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
